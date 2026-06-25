@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="container">
+    <div class="row">
+        <div class="col-9">
+            <div class="input-group mb-3">
+                <span class="input-group-text" id="basic-addon1">Cél url</span>
+                <input type="text" class="form-control" placeholder="URL" aria-label="Username"
+                    aria-describedby="basic-addon1" id="url_form">
+            </div>
+        </div>
+        <div class="col-2">
+            <a onclick="send()" class="btn btn-primary">Keresés</a>
+        </div>
+        <div class="col-1 load" style="display: none;" id="loading">
+            <div class="dot"></div>
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}

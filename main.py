@@ -5,13 +5,22 @@ import json
 import time
 import folium
 import socket
+import yaml
+
+
 
 def get_data(destination):
+    with open("web/setup.yml", "r") as f:
+        data = yaml.safe_load(f)
+
+    backend_data = data["backend"]
+    map_data = data["map"]
+    #yield {"stat": "pending"}
     re_ip = re.compile("(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)(.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)){3}")
     #destination = input("Célpont: ")
     #destination = "oregpreshaz.eu"
     destination_ip = socket.gethostbyname(destination)
-    res = subprocess.run(f"traceroute -n {destination}", shell=True, capture_output=True, text=True)
+    res = subprocess.run(f"traceroute -n -I {destination}", shell=True, capture_output=True, text=True)
 
     nyers_kimenet = res.stdout
 
@@ -46,29 +55,56 @@ def get_data(destination):
 
         dic = response.json()["location"]
         mtrx.append([ip, dic])
-        time.sleep(0.5)
+        time.sleep(backend_data["api_request_wait"])
+        print(f"\n====\n{kimenet_sorok}\n======\n")
 
     return mtrx
 
 def render_map(datas):
+    with open("web/setup.yml", "r") as f:
+        data = yaml.safe_load(f)
+
+    backend_data = data["backend"]
+    map_data = data["map"]
+    start_lat = datas[0][1]["latitude"]
+    start_lon = datas[0][1]["longitude"]
     a = folium.Map(
-            location=(-38.625, -12.875),
-            control_scale=True,
+            location=[start_lat, start_lon],
+            zoom_start=map_data["zoom_start"],
+            control_scale=map_data["control_scale"],
         )
+    
+
+    marker_data = map_data["marker"]
+    line_data = map_data["line"]
     cors = []
+    print(f"==={datas}===")
+    print(f"======{map_data}===========")
     for data in datas:
         lat = data[1]["latitude"]
         lon = data[1]["longitude"]
         cors.append([float(lat), float(lon)])
-        folium.Marker([lat, lon], popup=data[0]).add_to(a)
+        if len(marker_data["popup_content"]) == 0:
+            folium.Marker(
+                [lat, lon],
+                popup=data[0],
+                icon=folium.Icon(icon=marker_data["folium_icon"], color=marker_data["bg_color"]),
+            ).add_to(a)
+        else:
+            folium.Marker(
+                [lat, lon],
+                popup=marker_data["popup_content"],
+                icon=folium.Icon(icon=marker_data["folium_icon"]),
+            ).add_to(a)
     print(cors)
     folium.PolyLine(
         locations=cors,
-        color="#FF0000",
-        weight=5
+        color=line_data["color"],
+        weight=line_data["weight"]
     ).add_to(a)
-    a.show_in_browser()
-    return a
+    a.save(backend_data["html_save_path"])
+    return {"stat": "success"}
 
-destination = input("Célpont: ")
-render_map(get_data(destination=destination))
+#destination = input("Célpont: ")
+destination = "oregpreshaz.eu"
+#render_map(get_data(destination=destination))

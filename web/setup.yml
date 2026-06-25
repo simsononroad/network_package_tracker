@@ -1,0 +1,18 @@
+backend:
+  api_request_wait: 0.5
+  html_save_path: "web/templates/map.html"
+
+web:
+  port: 8000
+  debug: True
+
+map:
+  zoom_start: 5
+  control_scale: True
+  marker:
+    popup_content: ""
+    folium_icon: "cloud"
+    bg_color: "red"
+  line:
+    color: "#5EFF00" #hex
+    weight: 5
