@@ -8,20 +8,25 @@ const { ajax, post } = require("jquery");
 
 
 
-function send(){
+function send() {
     url = document.getElementById("url_form").value
-    document.getElementById("loading").style="display: block;"
+    document.getElementById("loading").style = "display: block;"
     $.ajax({
         type: "POST",
         url: "/run_map_creation",
-        data: {"url": url},
-        success: function(data){
-            document.getElementById("loading").style="display: none;"
-            console.log(data);
-            window.open("/map", "_self");
-            
+        data: { "url": url },
+        success: function (data) {
+            if (data["stat"] == "error") {
+                alert("Nem megfelelő az URL!")
+                document.getElementById("loading").style = "display: none;"
+            } else {
+                document.getElementById("loading").style = "display: none;"
+                console.log(data);
+                window.open("/map", "_self");
+            }
+
         }
     })
     console.log("dat");
-    
+
 }

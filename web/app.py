@@ -3,6 +3,7 @@ import sqlite3
 import yaml
 import sys
 import os
+import re
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from main import get_data, render_map
 
@@ -31,13 +32,17 @@ def map():
 
 @app.route("/run_map_creation", methods=["POST"])
 def run_map_creation():
+    url = request.form["url"]
+    regex1 = r"^https?:\/\/(?:www\.)?[-a-zA-Z0-9@:%._\+~#=]{1,256}\.[a-zA-Z0-9()]{1,63}\b(?:[-a-zA-Z0-9()@:%_\+.~#?&\/=]*)$"
+    regex2 = r"^[-a-zA-Z0-9@:%._\+~#=]{1,256}\.[a-zA-Z0-9()]{1,63}\b(?:[-a-zA-Z0-9()@:%_\+.~#?&\/=]*)$"
+    re1 = re.search(regex1, url)
+    re2 = re.search(regex2, url)
     
-    map_creation = render_map(get_data(destination=request.form["url"]))
+    if re1 == None and re2 == None:
+        return {"stat": "error"}
 
-    while map_creation != {"stat": "success"}:
-        print("Készítés folyamatban!")
-    print(map_creation)
-    return {"respo": "asd"}
+    map_creation = render_map(get_data(destination=url))
+    return {"stat": "success"}
 
 if __name__ == "__main__":
     app.run(debug=web_settings["debug"], port=web_settings["port"])
